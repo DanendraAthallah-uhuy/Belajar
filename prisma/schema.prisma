@@ -1,0 +1,84 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  role      UserRole
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  
+  orders OrderList[]
+  
+  @@map("users")
+}
+
+model Coffee {
+  id        Int      @id @default(autoincrement())
+  name      String
+  size      String
+  price     Float
+  image     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  
+  orderDetails OrderDetail[]
+  
+  @@map("coffee")
+}
+
+model OrderList {
+  id           Int         @id @default(autoincrement())
+  customerName String
+  orderType    String
+  orderDate    String
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  userId       Int?
+  
+  
+  user         User?           @relation(fields: [userId], references: [id])
+  orderDetails OrderDetail[]
+  
+  @@map("order_list")
+}
+
+model OrderDetail {
+  id        Int      @id @default(autoincrement())
+  quantity  Int
+  price     Float
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  
+  orderId   Int
+  coffeeId  Int
+  
+  
+  order  OrderList @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  coffee Coffee    @relation(fields: [coffeeId], references: [id])
+  
+  @@map("order_detail")
+}
+
+enum UserRole {
+  admin
+  kasir
+  customer
+}
